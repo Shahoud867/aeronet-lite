@@ -1,5 +1,7 @@
 import json
 import os
+import csv
+import random
 from dataclasses import dataclass
 
 @dataclass
@@ -27,6 +29,24 @@ def load_config():
     except (FileNotFoundError, json.JSONDecodeError):
         return {"grid_dimensions": [10, 10], "drone_budget": 5000, "num_deliveries": 10}
 
+def load_density_data():
+    """
+    Loads city population density data from CSV and maps to density levels.
+    Low: < 2000, Medium: 2000-6000, High: > 6000
+    """
+    data_path = os.path.join(os.path.dirname(__file__), "..", "data", "raw", "city_densities.csv")
+    densities = []
+    try:
+        with open(data_path, "r", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                val = float(row["Density"])
+                densities.append(val)
+    except (FileNotFoundError, KeyError, ValueError):
+        # Fallback values if data loading fails
+        densities = [1000, 3000, 8000]
+    return densities
+
 def create_sample_grid():
     """
     Creates and returns a populated 10x10 grid for testing purposes.
@@ -34,6 +54,7 @@ def create_sample_grid():
     """
     config = load_config()
     rows, cols = config.get("grid_dimensions", [10, 10])
+    density_values = load_density_data()
     
     grid = [[None for _ in range(cols)] for _ in range(rows)]
     
@@ -41,7 +62,9 @@ def create_sample_grid():
         for c in range(cols):
             # Default initialization
             zone = "Open Field"
-            density = 100
+            # Pick a density value from the dataset randomly
+            density = random.choice(density_values) if density_values else 100
+            
             is_hub = False
             is_charging = False
             is_medical_pickup = False
