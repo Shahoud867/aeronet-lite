@@ -127,3 +127,41 @@ def check_medical_access(grid):
         errors.append(f"Rule R4 Violation: No Hospital has a Medical Pickup point within {threshold} cell(s)")
         
     return errors
+
+def run_validation(grid):
+    """
+    Runs all 4 CSP rule checkers and prints a structured report.
+    Output matches format in README.md Section 3.
+    """
+    results = [
+        ("R1", check_industrial_safety(grid)),
+        ("R2", check_residential_coverage(grid)),
+        ("R3", check_hub_charging(grid)),
+        ("R4", check_medical_access(grid))
+    ]
+    
+    all_errors = []
+    for rule_id, errors in results:
+        all_errors.extend(errors)
+        
+    validity = len(all_errors) == 0
+    print(f"\n--- Layout Validation Report ---")
+    print(f"Layout validity = {validity}")
+    
+    if not validity:
+        for rule_id, errors in results:
+            if errors:
+                for error in errors:
+                    print(f"Failed rule {rule_id}: {error}")
+                    # Suggestions will be enhanced in Step 5
+                    print(f"Suggested fix: [Placeholder] Check constraints near offending cell.")
+    else:
+        print("All rules passed!")
+    print(f"--------------------------------\n")
+    
+    return validity, all_errors
+
+if __name__ == "__main__":
+    from grid_model import create_sample_grid
+    grid = create_sample_grid()
+    run_validation(grid)
