@@ -1,0 +1,5 @@
+{
+  "grid_dimensions": [10, 10],
+  "drone_budget": 5000,
+  "num_deliveries": 10
+}

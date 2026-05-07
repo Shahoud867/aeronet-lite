@@ -1,0 +1,94 @@
+import json
+import os
+from dataclasses import dataclass
+
+@dataclass
+class Cell:
+    """
+    Represents a single cell in the 10x10 city grid.
+    Fields match README.md Section 2 requirements.
+    """
+    row: int
+    col: int
+    zone: str
+    density: int
+    is_hub: bool = False
+    is_charging: bool = False
+    is_medical_pickup: bool = False
+    no_fly: bool = False
+    demand: float = 0.0
+
+def load_config():
+    """Loads simulation configuration from config.json."""
+    config_path = os.path.join(os.path.dirname(__file__), "..", "config.json")
+    try:
+        with open(config_path, "r") as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"grid_dimensions": [10, 10], "drone_budget": 5000, "num_deliveries": 10}
+
+def create_sample_grid():
+    """
+    Creates and returns a populated 10x10 grid for testing purposes.
+    The grid dimensions are read from config.json.
+    """
+    config = load_config()
+    rows, cols = config.get("grid_dimensions", [10, 10])
+    
+    grid = [[None for _ in range(cols)] for _ in range(rows)]
+    
+    for r in range(rows):
+        for c in range(cols):
+            # Default initialization
+            zone = "Open Field"
+            density = 100
+            is_hub = False
+            is_charging = False
+            is_medical_pickup = False
+            no_fly = False
+            demand = 0.0
+            
+            # Place some Hubs
+            if (r, c) in [(0, 0), (9, 9), (5, 5)]:
+                is_hub = True
+                zone = "Industrial" # Hubs often in industrial zones
+            
+            # Place some Charging Pads near Hubs (for R3)
+            if (r, c) in [(0, 1), (8, 9), (5, 6)]:
+                is_charging = True
+            
+            # Place some Residential areas (for R2)
+            if 2 <= r <= 4 and 2 <= c <= 4:
+                zone = "Residential"
+                density = 5000
+                demand = 5.0
+            
+            # Place a Hospital and Medical Pickup (for R4)
+            if (r, c) == (7, 7):
+                zone = "Hospital"
+                density = 2000
+            if (r, c) == (7, 8):
+                is_medical_pickup = True
+            
+            # Place a School (for R1)
+            if (r, c) == (1, 1):
+                zone = "School"
+                
+            grid[r][c] = Cell(
+                row=r,
+                col=c,
+                zone=zone,
+                density=density,
+                is_hub=is_hub,
+                is_charging=is_charging,
+                is_medical_pickup=is_medical_pickup,
+                no_fly=no_fly,
+                demand=demand
+            )
+            
+    return grid
+
+if __name__ == "__main__":
+    sample_grid = create_sample_grid()
+    print(f"Created {len(sample_grid)}x{len(sample_grid[0])} grid.")
+    print(f"Sample cell (0,0): {sample_grid[0][0]}")
