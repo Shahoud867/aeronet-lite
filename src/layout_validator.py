@@ -45,6 +45,7 @@ def manhattan(a, b):
 def check_industrial_safety(grid):
     """
     Rule R1: Industrial cells cannot be directly adjacent to Schools or Hospitals.
+    Returns: List of tuples (rule_id, r, c, message)
     """
     errors = []
     rows = len(grid)
@@ -55,7 +56,7 @@ def check_industrial_safety(grid):
                 neighbors = get_neighbors(r, c, grid)
                 for nr, nc in neighbors:
                     if grid[nr][nc].zone in ["School", "Hospital"]:
-                        errors.append(f"Rule R1 Violation: Industrial cell ({r}, {c}) is adjacent to {grid[nr][nc].zone} ({nr}, {nc})")
+                        errors.append(("R1", r, c, f"Industrial cell ({r}, {c}) is adjacent to {grid[nr][nc].zone} ({nr}, {nc})"))
     return errors
 
 def check_residential_coverage(grid):
@@ -72,11 +73,11 @@ def check_residential_coverage(grid):
         for c in range(len(grid[0])):
             if grid[r][c].zone == "Residential":
                 if not hubs:
-                    errors.append(f"Rule R2 Violation: Residential cell ({r}, {c}) has no hubs in the grid")
+                    errors.append(("R2", r, c, f"Residential cell ({r}, {c}) has no hubs in the grid"))
                     continue
                 min_dist = min(manhattan((r, c), hub) for hub in hubs)
                 if min_dist > threshold:
-                    errors.append(f"Rule R2 Violation: Residential cell ({r}, {c}) is more than {threshold} cells away from every hub (closest: {min_dist})")
+                    errors.append(("R2", r, c, f"Residential cell ({r}, {c}) is {min_dist} cells away from nearest hub (limit: {threshold})"))
     return errors
 
 def check_hub_charging(grid):
@@ -93,11 +94,11 @@ def check_hub_charging(grid):
         for c in range(len(grid[0])):
             if grid[r][c].is_hub:
                 if not charging_pads:
-                    errors.append(f"Rule R3 Violation: Drone Hub ({r}, {c}) has no charging pads in the grid")
+                    errors.append(("R3", r, c, f"Drone Hub ({r}, {c}) has no charging pads in the grid"))
                     continue
                 min_dist = min(manhattan((r, c), pad) for pad in charging_pads)
                 if min_dist > threshold:
-                    errors.append(f"Rule R3 Violation: Drone Hub ({r}, {c}) does not have a Charging Pad within {threshold} cells (closest: {min_dist})")
+                    errors.append(("R3", r, c, f"Drone Hub ({r}, {c}) is {min_dist} cells away from nearest charging pad (limit: {threshold})"))
     return errors
 
 def check_medical_access(grid):
@@ -112,7 +113,7 @@ def check_medical_access(grid):
     pickups = [(r, c) for r in range(len(grid)) for c in range(len(grid[0])) if grid[r][c].is_medical_pickup]
     
     if not hospitals:
-        return [] # No hospitals to check
+        return []
     
     satisfied = False
     for hr, hc in hospitals:
@@ -124,42 +125,63 @@ def check_medical_access(grid):
             break
             
     if not satisfied:
-        errors.append(f"Rule R4 Violation: No Hospital has a Medical Pickup point within {threshold} cell(s)")
+        # Suggestion for R4 usually refers to the first hospital found
+        errors.append(("R4", hospitals[0][0], hospitals[0][1], "No Hospital has a Medical Pickup point within range"))
         
     return errors
 
+def get_suggestion(rule_id, r, c, grid):
+    """
+    Greedy suggestion engine to fix CSP violations.
+    """
+    if rule_id == "R1":
+        return f"Convert cell ({r}, {c}) to 'Open Field' or relocate the {grid[r][c].zone}."
+    
+    elif rule_id == "R2":
+        # Suggest placing a hub exactly at (r, c) or nearest free cell
+        return f"Add a Drone Hub at ({r}, {c}) to cover this residential area."
+        
+    elif rule_id == "R3":
+        # Suggest placing a charging pad at an adjacent cell
+        neighbors = get_neighbors(r, c, grid)
+        if neighbors:
+            nr, nc = neighbors[0]
+            return f"Add a Charging Pad at ({nr}, {nc}) to support Hub at ({r}, {c})."
+        return f"Add a Charging Pad near Hub ({r}, {c})."
+        
+    elif rule_id == "R4":
+        neighbors = get_neighbors(r, c, grid)
+        if neighbors:
+            nr, nc = neighbors[0]
+            return f"Add a Medical Pickup point at ({nr}, {nc}) near Hospital at ({r}, {c})."
+        return f"Add a Medical Pickup point near Hospital ({r}, {c})."
+        
+    return "Relocate facilities to satisfy constraints."
+
 def run_validation(grid):
     """
-    Runs all 4 CSP rule checkers and prints a structured report.
-    Output matches format in README.md Section 3.
+    Runs all 4 CSP rule checkers and prints a structured report with suggestions.
     """
-    results = [
-        ("R1", check_industrial_safety(grid)),
-        ("R2", check_residential_coverage(grid)),
-        ("R3", check_hub_charging(grid)),
-        ("R4", check_medical_access(grid))
-    ]
+    results = []
+    results.extend(check_industrial_safety(grid))
+    results.extend(check_residential_coverage(grid))
+    results.extend(check_hub_charging(grid))
+    results.extend(check_medical_access(grid))
     
-    all_errors = []
-    for rule_id, errors in results:
-        all_errors.extend(errors)
-        
-    validity = len(all_errors) == 0
-    print(f"\n--- Layout Validation Report ---")
+    validity = len(results) == 0
+    print(f"\n--- AeroNet Lite: Layout Validation Report ---")
     print(f"Layout validity = {validity}")
     
     if not validity:
-        for rule_id, errors in results:
-            if errors:
-                for error in errors:
-                    print(f"Failed rule {rule_id}: {error}")
-                    # Suggestions will be enhanced in Step 5
-                    print(f"Suggested fix: [Placeholder] Check constraints near offending cell.")
+        for rule_id, r, c, message in results:
+            print(f"\nFailed rule {rule_id}: {message}")
+            suggestion = get_suggestion(rule_id, r, c, grid)
+            print(f"Suggested fix: {suggestion}")
     else:
-        print("All rules passed!")
-    print(f"--------------------------------\n")
+        print("\nAll CSP rules passed successfully! The layout is optimized for operations.")
+    print(f"----------------------------------------------\n")
     
-    return validity, all_errors
+    return validity, results
 
 if __name__ == "__main__":
     from grid_model import create_sample_grid
