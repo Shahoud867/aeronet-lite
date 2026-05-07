@@ -72,12 +72,12 @@ def create_sample_grid():
             demand = 0.0
             
             # Place some Hubs
-            if (r, c) in [(0, 0), (9, 9), (5, 5)]:
+            if (r, c) in [(0, 0), (9, 9), (5, 5), (3, 3)]:
                 is_hub = True
                 zone = "Industrial" # Hubs often in industrial zones
             
             # Place some Charging Pads near Hubs (for R3)
-            if (r, c) in [(0, 1), (8, 9), (5, 6)]:
+            if (r, c) in [(0, 1), (8, 9), (5, 6), (3, 4)]:
                 is_charging = True
             
             # Place some Residential areas (for R2)
