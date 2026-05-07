@@ -31,16 +31,16 @@ def load_config():
 
 def load_density_data():
     """
-    Loads city population density data from CSV and maps to density levels.
-    Low: < 2000, Medium: 2000-6000, High: > 6000
+    Loads city population density data from Kaggle dataset (uscitypopdensity.csv).
+    Maps to density levels based on the column 'Population Density (Persons/Square Mile)'.
     """
-    data_path = os.path.join(os.path.dirname(__file__), "..", "data", "raw", "city_densities.csv")
+    data_path = os.path.join(os.path.dirname(__file__), "..", "data", "raw", "uscitypopdensity.csv")
     densities = []
     try:
         with open(data_path, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             for row in reader:
-                val = float(row["Density"])
+                val = float(row["Population Density (Persons/Square Mile)"])
                 densities.append(val)
     except (FileNotFoundError, KeyError, ValueError):
         # Fallback values if data loading fails
