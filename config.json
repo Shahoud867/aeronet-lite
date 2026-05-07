@@ -1,5 +1,10 @@
 {
   "grid_dimensions": [10, 10],
   "drone_budget": 5000,
-  "num_deliveries": 10
+  "num_deliveries": 10,
+  "csp_thresholds": {
+    "residential_hub_dist": 3,
+    "hub_charging_dist": 2,
+    "hospital_medical_pickup_dist": 1
+  }
 }
