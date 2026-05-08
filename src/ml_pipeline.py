@@ -1,15 +1,18 @@
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, confusion_matrix, mean_absolute_error, mean_squared_error
 import os
 
 class AeroNetML:
     def __init__(self):
         self.anomaly_model = RandomForestClassifier(n_estimators=100, random_state=42)
+        self.demand_model = RandomForestRegressor(n_estimators=100, random_state=42)
         self.anomaly_labels = ['Normal', 'Battery Anomaly', 'Route Anomaly', 'Sensor Spike']
         self._train_synthetic_anomaly_model()
+        self._train_demand_model()
 
     def _train_synthetic_anomaly_model(self):
         """Generates synthetic telemetry data and trains the classifier"""
@@ -28,17 +31,62 @@ class AeroNetML:
         X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
         self.anomaly_model.fit(X_train, y_train)
         
+        y_pred = self.anomaly_model.predict(X_test)
+        print("--- Anomaly Classifier Evaluation ---")
+        print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
+        print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
+        print("-------------------------------------")
+
+    def _train_demand_model(self):
+        """Trains the demand forecasting model using Bike Sharing dataset"""
+        csv_path = 'data/raw/train.csv'
+        if not os.path.exists(csv_path):
+            print(f"Dataset {csv_path} not found. Skipping demand model training.")
+            return
+            
+        df = pd.read_csv(csv_path)
+        df['datetime'] = pd.to_datetime(df['datetime'])
+        df['hour'] = df['datetime'].dt.hour
+        
+        # Simple feature engineering
+        features = ['hour', 'temp', 'humidity']
+        X = df[features]
+        y = df['count']
+        
+        X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+        
+        # Linear Regression
+        lr = LinearRegression()
+        lr.fit(X_train, y_train)
+        lr_pred = lr.predict(X_test)
+        lr_mae = mean_absolute_error(y_test, lr_pred)
+        lr_rmse = np.sqrt(mean_squared_error(y_test, lr_pred))
+        
+        # Random Forest Regression
+        rf = RandomForestRegressor(n_estimators=100, random_state=42)
+        rf.fit(X_train, y_train)
+        rf_pred = rf.predict(X_test)
+        rf_mae = mean_absolute_error(y_test, rf_pred)
+        rf_rmse = np.sqrt(mean_squared_error(y_test, rf_pred))
+        
+        print("--- Demand Forecasting Evaluation ---")
+        print(f"Linear Regression   - MAE: {lr_mae:.2f}, RMSE: {lr_rmse:.2f}")
+        print(f"Random Forest Reg   - MAE: {rf_mae:.2f}, RMSE: {rf_rmse:.2f}")
+        print("-------------------------------------")
+        
+        # Use Random Forest as the primary model
+        self.demand_model = rf
+        
     def detect_anomaly(self, battery_drop, speed, route_deviation):
         """For Abdullah: Step 18 Simulation Trigger"""
         features = np.array([[battery_drop, speed, route_deviation]])
         pred_idx = self.anomaly_model.predict(features)[0]
         return self.anomaly_labels[pred_idx]
 
-    def predict_demand(self, hour, temp, zone_density):
-        """For Saif: Fleet Selection Integration"""
-        base_demand = (zone_density / 1000) * 5
-        peak_multiplier = 1.5 if 8 <= hour <= 18 else 0.8
-        return int(base_demand * peak_multiplier)
+    def predict_demand(self, hour, temp, humidity):
+        """Predict expected demand based on time and weather."""
+        features = pd.DataFrame({'hour': [hour], 'temp': [temp], 'humidity': [humidity]})
+        return int(max(0, self.demand_model.predict(features)[0]))
 
 # Instantiate for easy import in main.py
 pipeline = AeroNetML()

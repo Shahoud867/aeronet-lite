@@ -234,6 +234,11 @@ A simple visual interface is enough. Students may use matplotlib for static upda
 | Anomaly view | Drone events and anomaly labels | Table or printed log |
 | Event log | Simulation decisions step by step | Console text or UI panel |
 
+### Quick Run
+
+- CLI simulation: `python main.py`
+- Streamlit dashboard: `streamlit run streamlit_app.py`
+
 | **Day** | **Task** | **Deliverable** |
 | --- | --- | --- |
 | 1 | Set up project folders and shared grid model | grid.py and sample grid |
@@ -260,15 +265,15 @@ aeronet_lite/
   data/
     raw/
     processed/
+  streamlit_app.py
+  main.py
   src/
     grid_model.py
     layout_validator.py
     fleet_selector.py
     astar_planner.py
-    delivery_simulator.py
+    simulation.py
     ml_pipeline.py
-    visualization.py
-    main.py
   notebooks/
     demand_forecasting.ipynb
     anomaly_classifier.ipynb

@@ -370,15 +370,38 @@ class FleetGA:
             change = random.randint(-2, 2)
             mutated[1] = max(0, mutated[1] + change)
         
-        # Ensure constraints
-        while True:
+        # Ensure constraints with a bounded repair loop
+        for _ in range(50):
             total_cost = mutated[0] * LIGHT_DRONE.cost + mutated[1] * HEAVY_DRONE.cost
-            if total_cost > self.budget or mutated[0] + mutated[1] > self.max_drones or mutated[0] + mutated[1] == 0:
-                mutated[0] = max(0, mutated[0] - 1) if mutated[0] > 0 else mutated[0]
-                if mutated[0] + mutated[1] == 0:
-                    mutated[0] = 1
-            else:
+            total_count = mutated[0] + mutated[1]
+
+            if total_count == 0:
+                mutated[0] = 1
+                continue
+
+            if total_cost <= self.budget and total_count <= self.max_drones:
                 break
+
+            # Reduce the more expensive drone first when over budget
+            if total_cost > self.budget and mutated[1] > 0:
+                mutated[1] -= 1
+                continue
+            if total_cost > self.budget and mutated[0] > 0:
+                mutated[0] -= 1
+                continue
+
+            # Reduce count if exceeding max drones
+            if total_count > self.max_drones:
+                if mutated[0] >= mutated[1] and mutated[0] > 0:
+                    mutated[0] -= 1
+                elif mutated[1] > 0:
+                    mutated[1] -= 1
+
+        # Fallback if repair did not converge
+        total_cost = mutated[0] * LIGHT_DRONE.cost + mutated[1] * HEAVY_DRONE.cost
+        total_count = mutated[0] + mutated[1]
+        if total_count == 0 or total_cost > self.budget or total_count > self.max_drones:
+            return self.create_individual()
         
         return mutated
     
