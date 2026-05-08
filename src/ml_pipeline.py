@@ -2,6 +2,8 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.linear_model import LinearRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.naive_bayes import GaussianNB
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, confusion_matrix, mean_absolute_error, mean_squared_error
 import os
@@ -29,13 +31,28 @@ class AeroNetML:
             elif X[i, 1] > 0.9: y[i] = 3 
                 
         X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-        self.anomaly_model.fit(X_train, y_train)
         
-        y_pred = self.anomaly_model.predict(X_test)
-        print("--- Anomaly Classifier Evaluation ---")
-        print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}")
-        print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
-        print("-------------------------------------")
+        # 1. Random Forest (Primary)
+        self.anomaly_model.fit(X_train, y_train)
+        rf_pred = self.anomaly_model.predict(X_test)
+        rf_acc = accuracy_score(y_test, rf_pred)
+        
+        # 2. KNN (Comparison)
+        knn = KNeighborsClassifier(n_neighbors=5)
+        knn.fit(X_train, y_train)
+        knn_acc = accuracy_score(y_test, knn.predict(X_test))
+        
+        # 3. Naive Bayes (Comparison)
+        nb = GaussianNB()
+        nb.fit(X_train, y_train)
+        nb_acc = accuracy_score(y_test, nb.predict(X_test))
+        
+        print("--- Anomaly Classifier Evaluation (Multi-Model) ---")
+        print(f"Random Forest Acc: {rf_acc:.4f}")
+        print(f"KNN Accuracy:      {knn_acc:.4f}")
+        print(f"Naive Bayes Acc:   {nb_acc:.4f}")
+        print("\nConfusion Matrix (Random Forest):\n", confusion_matrix(y_test, rf_pred))
+        print("--------------------------------------------------")
 
     def _train_demand_model(self):
         """Trains the demand forecasting model using Bike Sharing dataset"""
