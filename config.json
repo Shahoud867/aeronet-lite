@@ -1,10 +1,22 @@
 {
-  "grid_dimensions": [10, 10],
+  "grid_dimensions": [
+    10,
+    10
+  ],
   "drone_budget": 5000,
   "num_deliveries": 10,
   "csp_thresholds": {
     "residential_hub_dist": 3,
     "hub_charging_dist": 2,
     "hospital_medical_pickup_dist": 1
+  },
+  "routing_params": {
+    "default_cost": 1.0,
+    "commercial_discount": 0.8,
+    "heuristic": "manhattan"
+  },
+  "simulation_defaults": {
+    "initial_deliveries": 5,
+    "max_steps": 20
   }
 }
