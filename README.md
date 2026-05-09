@@ -238,6 +238,9 @@ A simple visual interface is enough. Students may use matplotlib for static upda
 
 - CLI simulation: `python main.py`
 - Streamlit dashboard: `streamlit run streamlit_app.py`
+- Markdown Final Report: Check `report/Final_Report.md` for project assumptions and AI justifications. 
+- Technical Notebooks: Visit the `notebooks` directory for our ML model experiments.
+
 
 | **Day** | **Task** | **Deliverable** |
 | --- | --- | --- |
