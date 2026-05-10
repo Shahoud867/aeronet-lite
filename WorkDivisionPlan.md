@@ -7,9 +7,9 @@
 |---|------|------------|
 | Member 1 | Shahoud | CSP Layout Validation + Integration Lead |
 | Member 2 | Saif | Fleet Selection + Genetic Algorithm |
-| Member 3 | Noor | A* Path Planning + Disruption Handling |
+| Member 3 | Noor | A* Path Planning + Disruption Handling + Documentation |
 | Member 4 | M. Kumail | ML Pipeline (Regression + Classification) |
-| Member 5 | Abdullah | UI/Visualization + Simulation Loop + Documentation |
+| Member 5 | Abdullah | UI/Visualization + Simulation Loop |
 
 ## Deadline
 **Sunday, 11:59 PM**
@@ -69,8 +69,9 @@
 | Rerun A* from drone's current position when reroute needed | Noor | 1 hr | Real-time replanning |
 | Mark delivery as delayed or failed if no safe route exists | Noor | 0.5 hrs | Edge case handling |
 | Log all disruption events to event log | Noor | 0.5 hrs | Coordinate with Abdullah |
+| Write short final report documenting all assumptions made (datasets, synthetic data logic, grid design choices) | Noor | 1.5 hrs | Mandatory per Section 13 checklist AND Section 8 practical approach — must clearly state all assumptions |
 
-**Noor Subtotal (Core):** ~10.3 hrs
+**Noor Subtotal (Core):** ~11.8 hrs
 
 ---
 
@@ -117,9 +118,7 @@
 | Write project README.md | Abdullah | 1 hr | Already drafted; finalize with run instructions |
 | Organize final folder structure (aeronet_lite/ with data/, src/, notebooks/, report/) | Abdullah | 0.5 hrs | Match spec exactly |
 | Create `notebooks/demand_forecasting.ipynb` and `notebooks/anomaly_classifier.ipynb` | Abdullah | 0.5 hrs | Required by folder structure in README Section 11; coordinate with M. Kumail to port ML work into notebooks |
-| Write short final report documenting all assumptions made (datasets, synthetic data logic, grid design choices) | Abdullah | 1.5 hrs | Mandatory per Section 13 checklist AND Section 8 practical approach — must clearly state all assumptions |
-
-**Abdullah Subtotal (Core):** ~16 hrs
+**Abdullah Subtotal (Core):** ~15 hrs
 
 ---
 
@@ -136,7 +135,7 @@
 | **A* Path Comparison Mode** — Run A* with and without no-fly zones and show cost difference; visualize both paths on the same grid | Noor | 1.5 hrs | Clearly demonstrates the impact of disruption handling |
 | **Simulation Config File (JSON/YAML)** — Allow grid layout, drone budget, and delivery count to be set via a config file instead of hardcoded values | Shahoud | 1 hr | Makes the project production-grade and reusable |
 | **Unit Tests for Core Modules** — Write basic `pytest` tests for CSP rules, A* correctness, and fleet scoring | Saif | 1.5 hrs | Demonstrates software engineering maturity |
-| **Final Report (PDF-ready)** — Upgrade the core report into a polished 2–3 page PDF with figures, covering problem statement, module design, AI technique justification, results, and limitations | Abdullah | 1 hr | Polish upgrade of the mandatory core report already assigned in Part 1 |
+| **Final Report (PDF-ready)** — Upgrade the core report into a polished 10-12 page PDF with figures, covering problem statement, module design, AI technique justification, results, and limitations | Noor | 1 hr | Polish upgrade of the mandatory core report already assigned in Part 1 |
 
 ---
 
@@ -157,9 +156,9 @@
 ---
 
 ### Member 3 — Noor
-- **Core Tasks:** A* path planner, full delivery routing (hub → pickup → drop-off → hub), drone assignment, no-fly disruption detection, real-time rerouting, delay/fail marking, event logging
-- **Additional Tasks:** A* Path Comparison Mode (with/without no-fly zones)
-- **Total Estimated Hours:** ~11.8 hrs
+- **Core Tasks:** A* path planner, full delivery routing (hub → pickup → drop-off → hub), drone assignment, no-fly disruption detection, real-time rerouting, delay/fail marking, event logging,short final report with all assumptions documented
+- **Additional Tasks:** A* Path Comparison Mode (with/without no-fly zones), Final Report PDF polish
+- **Total Estimated Hours:** ~11.8 hrs *(documentation require coordination with all 4 members)*
 
 ---
 
@@ -171,9 +170,9 @@
 ---
 
 ### Member 5 — Abdullah
-- **Core Tasks:** 20-step simulation orchestration loop (all steps), all 5 visualizations (zone map, route map, heatmap, anomaly view, event log), Jupyter notebooks setup, short final report with all assumptions documented, README, final folder structure
-- **Additional Tasks:** Streamlit Interactive Dashboard, Drone Animation, Final Report PDF polish
-- **Total Estimated Hours:** ~17 hrs *(heaviest integration role by design — orchestration, UI, and documentation require coordination with all 4 members)*
+- **Core Tasks:** 20-step simulation orchestration loop (all steps), all 5 visualizations (zone map, route map, heatmap, anomaly view, event log), Jupyter notebooks setup, README, final folder structure
+- **Additional Tasks:** Streamlit Interactive Dashboard, Drone Animation
+- **Total Estimated Hours:** ~17 hrs *(heaviest integration role by design — orchestration, UI)*
 
 ---
 
