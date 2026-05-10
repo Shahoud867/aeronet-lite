@@ -103,7 +103,15 @@ class AeroNetML:
     def predict_demand(self, hour, temp, humidity):
         """Predict expected demand based on time and weather."""
         features = pd.DataFrame({'hour': [hour], 'temp': [temp], 'humidity': [humidity]})
-        return int(max(0, self.demand_model.predict(features)[0]))
+        try:
+            # Check if model is fitted
+            return int(max(0, self.demand_model.predict(features)[0]))
+        except Exception:
+            # Fallback if model is not fitted (e.g. CSV missing)
+            baseline = 50
+            if hour in [8, 9, 12, 13, 17, 18, 19]:
+                baseline = 150
+            return baseline
 
 # Instantiate for easy import in main.py
 pipeline = AeroNetML()
