@@ -13,9 +13,6 @@ from src.visualization import (
     build_zone_grid,
 )
 
-
-
-
 def deliveries_table(deliveries):
     rows = []
     for d in deliveries:
