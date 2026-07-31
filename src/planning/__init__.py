@@ -1,8 +1,8 @@
 """AeroNet Lite – planning sub-package (A* path planner, disruption handler)."""
 
 from src.planning.astar_planner import (
-    astar,
     assign_drones_to_deliveries,
+    astar,
     check_path_collision,
     compare_paths,
     generate_deliveries,

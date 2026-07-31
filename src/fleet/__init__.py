@@ -1,10 +1,10 @@
 """AeroNet Lite – fleet sub-package (brute-force + Genetic Algorithm fleet selector)."""
 
 from src.fleet.fleet_selector import (
+    HEAVY_DRONE,
+    LIGHT_DRONE,
     DroneType,
     FleetGA,
-    LIGHT_DRONE,
-    HEAVY_DRONE,
     brute_force_fleet_selector,
     calculate_coverage,
     extract_hub_locations,

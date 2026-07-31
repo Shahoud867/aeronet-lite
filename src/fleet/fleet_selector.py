@@ -380,7 +380,7 @@ class FleetGA:
         """
         population = [self.create_individual() for _ in range(self.population_size)]
 
-        for generation in range(self.generations):
+        for _generation in range(self.generations):
             fitness_scores = [self.evaluate_fitness(ind) for ind in population]
 
             best_idx = int(np.argmax(fitness_scores))
@@ -576,7 +576,7 @@ def print_fleet_result(result: ResultDict, label: str = "Fleet Selection") -> No
     print(f"  Fitness : {result.get('fitness', 0.0):.4f}")
     if "comparison" in result:
         comp = result["comparison"]
-        print(f"\n  Comparison:")
+        print("\n  Comparison:")
         print(f"    Brute-force fitness : {comp['brute_force_fitness']:.4f}")
         print(f"    GA fitness          : {comp['genetic_algorithm_fitness']:.4f}")
         print(f"    Winner              : {comp['winner'].upper()}")
