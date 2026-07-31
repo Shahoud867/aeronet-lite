@@ -3,10 +3,10 @@ Integration Test: Shahoud's Grid Model with Saif's Fleet Selector, Saif's Fleet 
 ==================================================================
 """
 
-from src.grid_model import create_sample_grid
-from src.layout_validator import run_validation
-from src.fleet_selector import extract_hub_locations, select_best_fleet, print_fleet_result
-from src.astar_planner import generate_deliveries, assign_drones_to_deliveries, get_delivery_route, log_event, event_log
+from src.core.grid_model import create_sample_grid
+from src.core.layout_validator import run_validation
+from src.fleet.fleet_selector import extract_hub_locations, select_best_fleet, print_fleet_result
+from src.planning.astar_planner import generate_deliveries, assign_drones_to_deliveries, get_delivery_route
 
 # Create grid using Shahoud's module
 print('Creating grid using Shahoud\'s grid_model...')
@@ -57,7 +57,7 @@ if len(deliveries) >0:
         grid[mid_cell[0]][mid_cell[1]].no_fly = True
         
         #Checking for collision and reroute
-        from src.astar_planner import check_path_collision, reroute_drone
+        from src.planning.astar_planner import check_path_collision, reroute_drone
         collision_idx = check_path_collision(target['route'], grid)
         if collision_idx !=-1:
             print(f"Collision detected for Delivery {target['id']}!")
@@ -69,10 +69,5 @@ if len(deliveries) >0:
                 print(f"SUCCESS: Delivery {target['id']} rerouted successfully around {mid_cell}")
             else:
                 print(f"INFO: Delivery {target['id']} could not be rerouted ({status})")
-
-#Printing log events
-print('\nLog events from event_log:')
-for event in event_log:
-    print(f" > {event}")
 
 print('\n Integration Successful!')

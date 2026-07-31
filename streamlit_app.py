@@ -4,8 +4,8 @@ import numpy as np
 import matplotlib.pyplot as plt
 import time
 
-from src.delivery_simulator import run_simulation
-from src.visualization import (
+from src.simulation.delivery_simulator import run_simulation
+from src.visualization.visualization import (
     plot_zone_map,
     plot_demand_heatmap,
     plot_route_map,
