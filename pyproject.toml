@@ -43,6 +43,9 @@ select = ["E", "F", "I", "B"]
 ignore = ["E501"]
 
 [tool.mypy]
-python_version = "3.11"
+# No pinned python_version: CI runs mypy under both 3.11 and 3.12, and
+# forcing one version here made mypy misparse newer stdlib/NumPy stub
+# syntax (e.g. PEP 695 `type` statements) under the other interpreter.
+# Let mypy infer the version from whichever interpreter invokes it.
 ignore_missing_imports = true
 warn_unused_ignores = true

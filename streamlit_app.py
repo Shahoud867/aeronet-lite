@@ -6,6 +6,8 @@ import time
 
 from src.simulation.delivery_simulator import run_simulation
 from src.visualization.visualization import (
+import utils.transport
+import utils.session
     plot_zone_map,
     plot_demand_heatmap,
     plot_route_map,
